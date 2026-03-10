@@ -33,3 +33,45 @@ form.addEventListener('submit', (event) => {
   messageEl.textContent = `Díky ${nick}! Připraveno pro sekci: ${interest}.`;
   form.reset();
 });
+
+// Animated counter
+function animateCounters() {
+  const counters = document.querySelectorAll('.counter-number');
+  counters.forEach((counter) => {
+    const target = +counter.dataset.target;
+    const duration = 2000;
+    const start = performance.now();
+
+    function update(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      counter.textContent = Math.floor(eased * target).toLocaleString('cs-CZ');
+      if (progress < 1) {
+        requestAnimationFrame(update);
+      } else {
+        counter.textContent = target.toLocaleString('cs-CZ') + '+';
+      }
+    }
+
+    requestAnimationFrame(update);
+  });
+}
+
+// Run counters when section is visible
+const counterObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        animateCounters();
+        counterObserver.disconnect();
+      }
+    });
+  },
+  { threshold: 0.3 }
+);
+
+const counterSection = document.getElementById('counter');
+if (counterSection) {
+  counterObserver.observe(counterSection);
+}
